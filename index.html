@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nevin Tom, AI engineering</title>
+<meta name="description" content="Nevin Tom, junior data engineer in Pretoria. I build systems that know when not to trust themselves.">
+<style>
+:root{
+  --paper:#F6F7F8;
+  --ink:#14181C;
+  --steel:#5C6B78;
+  --rule:#C9D1D7;
+  --accept:#1F7A5A;
+  --reject:#A9762A;
+  --measure:68ch;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:17px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+a{color:inherit}
+h1,h2,h3{margin:0;font-weight:640;letter-spacing:-0.02em}
+
+/* ---------- masthead: reads like the header of a calibration report ---- */
+.mast{
+  display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;
+  justify-content:space-between;
+  padding:26px 0 18px;border-bottom:1px solid var(--rule);
+}
+.name{font-size:15px;font-weight:640;letter-spacing:0.14em;text-transform:uppercase}
+.meta{font-family:var(--mono);font-size:12px;color:var(--steel);letter-spacing:0.04em}
+
+/* ---------- thesis ---------------------------------------------------- */
+.thesis{padding:64px 0 8px;max-width:660px}
+.thesis h1{font-size:clamp(30px,4.2vw,46px);line-height:1.1;text-wrap:balance}
+.thesis h1 em{font-style:normal;color:var(--reject)}
+.sub{
+  margin:22px 0 0;max-width:var(--measure);color:var(--steel);
+  font-size:17px;line-height:1.6;
+}
+
+/* ---------- the signature: risk against coverage ---------------------- */
+.instrument{
+  margin:48px 0 0;border:1px solid var(--rule);background:#fff;
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+}
+@media(max-width:760px){.instrument{grid-template-columns:1fr}}
+.plot{padding:22px 22px 8px;border-right:1px solid var(--rule)}
+@media(max-width:760px){.plot{border-right:0;border-bottom:1px solid var(--rule)}}
+.plot svg{display:block;width:100%;height:auto}
+.axis{font-family:var(--mono);font-size:10px;fill:var(--steel);letter-spacing:0.06em}
+.curve{fill:none;stroke:var(--ink);stroke-width:1.5}
+.band{fill:var(--reject);opacity:0.09}
+.dot{fill:var(--reject);stroke:#fff;stroke-width:2.5}
+.gridline{stroke:var(--rule);stroke-width:1}
+
+.readout{padding:22px 22px 24px;display:flex;flex-direction:column;gap:18px}
+.legend{font-family:var(--mono);font-size:11px;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--steel)}
+.stat{display:flex;align-items:baseline;gap:10px}
+.stat b{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-0.02em}
+.stat span{font-size:13px;color:var(--steel)}
+.stat.accept b{color:var(--accept)}
+.stat.reject b{color:var(--reject)}
+.sentence{font-size:15px;line-height:1.55;border-top:1px solid var(--rule);padding-top:16px}
+input[type=range]{width:100%;accent-color:var(--reject);margin:0}
+label.ctl{font-family:var(--mono);font-size:11px;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--steel);display:block;margin-bottom:8px}
+
+/* ---------- work ------------------------------------------------------ */
+section{padding:76px 0 0}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:0.16em;
+  text-transform:uppercase;color:var(--steel);
+  padding-bottom:14px;border-bottom:1px solid var(--rule);margin-bottom:0}
+.item{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;
+  padding:26px 0;border-bottom:1px solid var(--rule);
+}
+@media(max-width:760px){.item{grid-template-columns:1fr;gap:10px}}
+.item h3{font-size:20px}
+.item .what{margin:8px 0 0;color:var(--steel);font-size:15px}
+.tag{
+  display:inline-block;font-family:var(--mono);font-size:10px;
+  letter-spacing:0.1em;text-transform:uppercase;
+  border:1px solid var(--rule);padding:3px 7px;margin-top:12px;color:var(--steel);
+}
+.limit{margin:0;font-size:15px;line-height:1.6}
+.limit b{font-weight:640}
+
+/* ---------- links ----------------------------------------------------- */
+.links{display:flex;flex-wrap:wrap;gap:10px;padding:26px 0 0}
+.links a{
+  font-family:var(--mono);font-size:12px;letter-spacing:0.06em;
+  text-decoration:none;border:1px solid var(--ink);padding:10px 15px;
+  transition:background .18s ease,color .18s ease;
+}
+.links a:hover,.links a:focus-visible{background:var(--ink);color:var(--paper)}
+footer{
+  margin-top:76px;padding:22px 0 60px;border-top:1px solid var(--rule);
+  font-family:var(--mono);font-size:11px;color:var(--steel);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+}
+:focus-visible{outline:2px solid var(--reject);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <div class="name">Nevin&nbsp;Tom</div>
+    <div class="meta">Junior data engineer at Truedata &middot; Pretoria &middot; open to 2026 roles</div>
+  </header>
+
+  <div class="thesis">
+    <h1>I build systems that know when <em>not</em> to trust themselves.</h1>
+  </div>
+  <p class="sub">
+    Most classifiers return an answer whatever happens. The ones I build attach a
+    calibrated confidence to every decision and hand back the cases they should
+    not be deciding. Below is a real one: a steel surface defect inspector,
+    1,800 images, six defect classes.
+  </p>
+
+  <!-- Signature: the risk-coverage curve, from the actual run -->
+  <div class="instrument">
+    <div class="plot">
+      <svg viewBox="0 0 460 300" role="img"
+           aria-label="Risk against coverage. As the system answers fewer cases, its error rate on the cases it does answer falls.">
+        <line class="gridline" x1="52" y1="248" x2="440" y2="248"/>
+        <line class="gridline" x1="52" y1="24"  x2="52"  y2="248"/>
+        <path id="band" class="band" d=""/>
+        <path id="curve" class="curve" d=""/>
+        <circle id="dot" class="dot" r="6" cx="0" cy="0"/>
+        <text class="axis" x="52"  y="268">COVERAGE 50%</text>
+        <text class="axis" x="372" y="268">100%</text>
+        <text class="axis" x="0" y="30">RISK</text>
+        <text class="axis" x="0" y="246">0%</text>
+      </svg>
+    </div>
+
+    <div class="readout">
+      <div>
+        <label class="ctl" for="cov">Coverage: how much it answers</label>
+        <input id="cov" type="range" min="0" max="5" value="3" step="1"
+               aria-describedby="sentence">
+      </div>
+      <div>
+        <div class="legend">At this operating point</div>
+        <div class="stat accept"><b id="acc">98.4%</b><span>accuracy on what it answers</span></div>
+        <div class="stat reject"><b id="rej">19.8%</b><span>handed to a human</span></div>
+      </div>
+      <p class="sentence" id="sentence"></p>
+    </div>
+  </div>
+
+  <section>
+    <h2 class="eyebrow">Work &mdash; with the limitation that matters</h2>
+
+    <div class="item">
+      <div>
+        <h3>Trust-aware defect inspector</h3>
+        <p class="what">Classical CV on NEU-CLS steel defects. Denoise, segment,
+          LBP and GLCM and HOG features, calibrated SVM, then a reject option.</p>
+        <span class="tag">measured on 1,800 images</span>
+      </div>
+      <p class="limit"><b>96.3% overall, 98.4% on what it accepts.</b> The
+        honest part is the ablation: texture features alone score 96.27% against
+        96.43% for all 387 features together. Most of that stack is doing less
+        work than its size suggests, and I would rather report that than the
+        headline.</p>
+    </div>
+
+    <div class="item">
+      <div>
+        <h3>Citation auditor</h3>
+        <p class="what">An agent that checks whether my own bibliography's
+          claims survive contact with the primary sources. Model Context
+          Protocol server, written without an SDK.</p>
+        <span class="tag">refuses rather than invents</span>
+      </div>
+      <p class="limit"><b>It found five unsupported claims in my own writing.</b>
+        A quotation it cannot locate in the fetched text is rejected before it
+        reaches me, and the search budget is enforced in code. It narrows what
+        to verify; it does not settle it.</p>
+    </div>
+
+    <div class="item">
+      <div>
+        <h3>GigGuard</h3>
+        <p class="what">Income smoothing for gig workers, enforced at the card
+          rather than advised in an app. Express backend, per-driver ledger,
+          answers inside the card's two second budget.</p>
+        <span class="tag">sandbox, no real money moves</span>
+      </div>
+      <p class="limit"><b>It fails open, on purpose.</b> If the backend is
+        unreachable the card approves. That makes the cap a strong self-imposed
+        limit rather than a lock, and pretending otherwise would be the more
+        impressive and less true claim.</p>
+    </div>
+
+    <div class="item">
+      <div>
+        <h3>A machine that models the world</h3>
+        <p class="what">A research programme and design specification for an AI
+          that holds a persistent model of its situation instead of predicting
+          the next word. Eight documents and a runnable prototype.</p>
+        <span class="tag">specification, with one refutation</span>
+      </div>
+      <p class="limit"><b>The prototype refutes one of its own claims.</b> The
+        identifiability result did not come out the way the argument needed. It
+        is in the document, at the same size as the results that worked.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Elsewhere</h2>
+    <nav class="links">
+      <a href="https://www.linkedin.com/in/nevtom">LinkedIn</a>
+      <a href="https://github.com/Nevvyboi">GitHub</a>
+      <a href="mailto:nevintom2018@gmail.com">Email</a>
+    </nav>
+  </section>
+
+  <footer>
+    <span>Built by hand. No frameworks, no fonts loaded, no analytics.</span>
+    <span>Figures from a real run, not illustrative.</span>
+  </footer>
+</div>
+
+<script>
+// Operating table straight from outputs/metrics.json. Nothing here is invented.
+var POINTS=[
+ {cov:1.00,risk:0.0370,acc:0.9630},
+ {cov:0.90,risk:0.0290,acc:0.9710},
+ {cov:0.80,risk:0.0162,acc:0.9838},
+ {cov:0.70,risk:0.0160,acc:0.9840},
+ {cov:0.60,risk:0.0190,acc:0.9810},
+ {cov:0.50,risk:0.0150,acc:0.9850}
+];
+// index 0 is full coverage; slider runs low coverage -> high coverage
+var ORDER=POINTS.slice().sort(function(a,b){return a.cov-b.cov;});
+
+var X0=52,X1=400,Y0=248,Y1=40,RMAX=0.045;
+function px(c){return X0+((c-0.5)/0.5)*(X1-X0);}
+function py(r){return Y0-(r/RMAX)*(Y0-Y1);}
+
+var d='',band='M '+px(0.5)+' '+Y0+' ';
+ORDER.forEach(function(p,i){
+  d+=(i?' L ':'M ')+px(p.cov)+' '+py(p.risk);
+  band+='L '+px(p.cov)+' '+py(p.risk)+' ';
+});
+band+='L '+px(1)+' '+Y0+' Z';
+document.getElementById('curve').setAttribute('d',d);
+document.getElementById('band').setAttribute('d',band);
+
+var slider=document.getElementById('cov');
+function render(){
+  var p=ORDER[+slider.value];
+  var dot=document.getElementById('dot');
+  dot.setAttribute('cx',px(p.cov)); dot.setAttribute('cy',py(p.risk));
+  document.getElementById('acc').textContent=(p.acc*100).toFixed(1)+'%';
+  document.getElementById('rej').textContent=((1-p.cov)*100).toFixed(1)+'%';
+  var s=document.getElementById('sentence');
+  if(p.cov===1){
+    s.textContent='Answering everything, it is wrong on 3.7% of parts. That is '+
+      'the number a normal classifier reports, and it hides where the errors are.';
+  }else if(p.cov>=0.8){
+    s.textContent='Holding back the least certain '+((1-p.cov)*100).toFixed(0)+
+      '% cuts the error rate on the rest to '+(p.risk*100).toFixed(1)+
+      '%. This is the point the system ships at.';
+  }else{
+    s.textContent='Past about 80% coverage the curve flattens. Rejecting more '+
+      'parts costs a human more time without buying much accuracy, so the extra '+
+      'caution is not free and not worth it.';
+  }
+}
+slider.addEventListener('input',render);
+render();
+</script>
+</body>
+</html>
