@@ -110,6 +110,32 @@ input[type=range]::-moz-range-thumb{
 label.ctl{font-family:var(--mono);font-size:11px;letter-spacing:0.1em;
   text-transform:uppercase;color:var(--steel);display:block;margin-bottom:8px}
 
+/* ---------- the live demo --------------------------------------------- */
+.demo-intro{margin:18px 0 0}
+.demo{margin:26px 0 0}
+.demo-input{display:flex;flex-direction:column;gap:12px}
+.demo textarea{
+  width:100%;font-family:var(--mono);font-size:13px;line-height:1.5;
+  color:var(--ink);background:var(--paper);border:1px solid var(--rule);
+  padding:12px;resize:vertical;
+}
+.demo textarea:focus-visible{outline:2px solid var(--reject);outline-offset:2px}
+.cases{display:flex;flex-wrap:wrap;gap:8px}
+.cases button{
+  font-family:var(--mono);font-size:11px;letter-spacing:0.04em;
+  border:1px solid var(--rule);background:transparent;color:var(--steel);
+  padding:9px 12px;cursor:pointer;min-height:44px;
+}
+.cases button:hover,.cases button:focus-visible{border-color:var(--ink);color:var(--ink)}
+.demo .stat b{font-size:20px;letter-spacing:0}
+.demo .stat b.kept{color:var(--accept)}
+.demo .stat b.cut{color:var(--reject)}
+.output{
+  margin:8px 0 0;font-family:var(--mono);font-size:12px;line-height:1.55;
+  color:var(--steel);max-height:150px;overflow:auto;
+  border-left:2px solid var(--rule);padding-left:12px;
+}
+
 /* ---------- work ------------------------------------------------------ */
 section{padding:76px 0 0}
 .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:0.16em;
@@ -290,6 +316,40 @@ footer{
   </section>
 
   <section>
+    <h2 class="eyebrow">Try it &mdash; the detector that was wrong 295 times</h2>
+
+    <p class="sub demo-intro">
+      This is the de-duplicator from the scraper above, running here in your
+      browser. It removes an opening that a template has duplicated, and it
+      refuses when the repetition looks deliberate. Getting the refusal right
+      is the whole problem: the first version stripped the opening off
+      descriptions that repeat on purpose.
+    </p>
+
+    <div class="instrument demo">
+      <div class="plot demo-input">
+        <label class="ctl" for="demo">Paste a description, or pick a case</label>
+        <textarea id="demo" rows="7" spellcheck="false"></textarea>
+        <div class="cases">
+          <button type="button" data-case="truncated">A truncated preview</button>
+          <button type="button" data-case="repeats">Copy that repeats</button>
+          <button type="button" data-case="short">Something short</button>
+        </div>
+      </div>
+
+      <div class="readout" aria-live="polite">
+        <div class="legend">Verdict</div>
+        <div class="stat"><b id="verdict">&mdash;</b></div>
+        <p class="sentence" id="why"></p>
+        <div>
+          <div class="legend">What it returns</div>
+          <p class="output" id="out"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
     <h2 class="eyebrow">Elsewhere</h2>
     <nav class="links">
       <a href="https://www.linkedin.com/in/nevtom">LinkedIn</a>
@@ -357,6 +417,153 @@ function render(){
 }
 slider.addEventListener('input',render);
 render();
+
+/* ---------------------------------------------------------------------
+   The de-duplicator, ported from scraper/clean.py. Same rules, same
+   thresholds, no network: it runs on whatever you paste.
+
+   The template on the target site glues a truncated preview onto the front
+   of the full description, so the opening appears twice and an embedding
+   would weight it double. The tell is that the preview is cut mid-word, so
+   "and love th" followed by "and love that" is a truncation while
+   "Buy now." followed by "Buy now." is copy that repeats on purpose.
+
+   About a third of the previews land on a space and leave no fragment to
+   match, so an exact repeat is also accepted, but only above 100
+   characters. That floor is the whole reason the second case below is
+   refused rather than cut.
+--------------------------------------------------------------------- */
+var MIN_DUPLICATE=100;
+
+/* Python's collapse() unescapes HTML entities before it does anything else,
+   and the first version of this port did not. That is not cosmetic: entities
+   change the length and the characters of the text, so the detector looked
+   for the repeated opening in a different string and reached a different
+   answer. Running both over the same 998 descriptions caught it on two of
+   them, which is the only reason I know.
+
+   Decoded with a table rather than by assigning to innerHTML. Feeding pasted
+   text to the HTML parser to decode it is the standard trick and it is an
+   injection surface I have no reason to open on a page that needs six
+   entities. */
+var ENTITIES={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',
+  hellip:'…',mdash:'—',ndash:'–',lsquo:'‘',rsquo:'’',
+  ldquo:'“',rdquo:'”',pound:'£',eacute:'é'};
+
+function unescapeEntities(t){
+  return t.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g,function(whole,body){
+    if(body.charAt(0)==='#'){
+      var hex=body.charAt(1)==='x'||body.charAt(1)==='X';
+      var code=parseInt(hex?body.slice(2):body.slice(1),hex?16:10);
+      return isNaN(code)?whole:String.fromCodePoint(code);
+    }
+    return Object.prototype.hasOwnProperty.call(ENTITIES,body)?ENTITIES[body]:whole;
+  });
+}
+
+/* Zero width characters have to be deleted, not collapsed. JavaScript's \s
+   matches U+FEFF and Python's does not, so a naive port turned "within.<BOM>A"
+   into "within. A" while the original turned it into "within.A", and the two
+   then disagreed about where the duplicated opening ended. Same order as
+   clean.py: strip the invisibles first, collapse whitespace second. */
+var ZERO_WIDTH=/[​‌‍⁠﻿]/g;
+
+function collapse(t){
+  return unescapeEntities(t).replace(ZERO_WIDTH,'').replace(/\s+/g,' ').trim();
+}
+
+function stripRepeatedOpening(text){
+  var head=text.slice(0,40);
+  if(head.length<40) return {text:text,cut:false,reason:'shorter than 40 characters, nothing to compare'};
+
+  var start=text.indexOf(head,1);
+  if(start===-1) return {text:text,cut:false,reason:'the opening never appears a second time'};
+  if(start>Math.floor(text.length/2)+1)
+    return {text:text,cut:false,reason:'the repeat starts past halfway, so it is not a duplicated opening'};
+
+  var duplicate=text.slice(0,start).replace(/\s+$/,'');
+  var remainder=text.slice(start);
+  if(remainder.length<=duplicate.length)
+    return {text:text,cut:false,reason:'what follows is no longer than the suspected duplicate'};
+
+  var space=duplicate.lastIndexOf(' ');
+  var body=space===-1?'':duplicate.slice(0,space);
+  var fragment=space===-1?'':duplicate.slice(space+1);
+  if(!body||!fragment||remainder.indexOf(body)!==0)
+    return {text:text,cut:false,reason:'the second copy does not continue the first'};
+
+  var continues=remainder.slice(body.length).replace(/^\s+/,'').split(' ')[0];
+  if(continues.indexOf(fragment)===0&&continues.length>fragment.length)
+    return {text:remainder,cut:true,removed:duplicate.length,
+      reason:'the first copy ends mid-word on "'+fragment+'" and the second continues it as "'+continues+'"'};
+
+  if(duplicate.length>=MIN_DUPLICATE&&remainder.indexOf(duplicate)===0)
+    return {text:remainder,cut:true,removed:duplicate.length,
+      reason:'an exact repeat of '+duplicate.length+' characters, over the '+MIN_DUPLICATE+' character floor'};
+
+  return {text:text,cut:false,
+    reason:'an exact repeat of only '+duplicate.length+' characters, under the '+MIN_DUPLICATE+
+      ' character floor, so this reads as copy that repeats on purpose'};
+}
+
+function cleanDescription(raw){
+  var text=collapse(raw);
+  if(!text) return {text:'',cut:false,reason:'nothing to clean'};
+  text=text.replace(/\s*\.\.\.\s*more\s*$/,'');
+  return stripRepeatedOpening(text);
+}
+
+var CASES={
+  truncated:"It's hard to imagine a world without A Light in the Attic. This now-classic "+
+    "collection of poetry and drawings from Shel Silverstein celebrates its 20th anniversary "+
+    "with this special edition. Silverstein's humorous and creative verse can amuse the "+
+    "dowdiest of readers. Lemon-faced adults and fidgety kids sit still and read these "+
+    "rhythmic words and laugh and smile and love th It's hard to imagine a world without "+
+    "A Light in the Attic. This now-classic collection of poetry and drawings from Shel "+
+    "Silverstein celebrates its 20th anniversary with this special edition. Silverstein's "+
+    "humorous and creative verse can amuse the dowdiest of readers. Lemon-faced adults and "+
+    "fidgety kids sit still and read these rhythmic words and laugh and smile and love that "+
+    "Silverstein. ...more",
+  repeats:"Signed first edition, near fine in a near fine jacket. Signed first edition, near "+
+    "fine in a near fine jacket. Shipped from Norwich within one working day.",
+  short:"Poems and drawings. Ninety pages, and every one of them earns its place."
+};
+
+var box=document.getElementById('demo');
+var verdict=document.getElementById('verdict');
+var why=document.getElementById('why');
+var out=document.getElementById('out');
+
+function runDemo(){
+  var result=cleanDescription(box.value);
+  var before=collapse(box.value).length;
+
+  if(!box.value.trim()){
+    verdict.className='';verdict.textContent='—';
+    why.textContent='Paste a description, or pick one of the cases.';
+    out.textContent='';
+    return;
+  }
+
+  verdict.className=result.cut?'cut':'kept';
+  verdict.textContent=result.cut?'Duplicate removed':'Left alone';
+  why.textContent=result.reason.charAt(0).toUpperCase()+result.reason.slice(1)+'.';
+  out.textContent=result.text;
+
+  if(result.cut){
+    why.textContent+=' '+before+' characters down to '+result.text.length+'.';
+  }
+}
+
+document.querySelectorAll('.cases button').forEach(function(b){
+  b.addEventListener('click',function(){
+    box.value=CASES[b.getAttribute('data-case')];
+    runDemo();
+  });
+});
+box.addEventListener('input',runDemo);
+box.value=CASES.truncated;
+runDemo();
 </script>
 </body>
 </html>
