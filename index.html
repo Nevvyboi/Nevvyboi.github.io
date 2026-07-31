@@ -51,8 +51,14 @@ h1,h2,h3{margin:0;font-weight:640;letter-spacing:-0.02em}
   justify-content:space-between;
   padding:26px 0 18px;border-bottom:1px solid var(--rule);
 }
-.name{font-size:15px;font-weight:640;letter-spacing:0.14em;text-transform:uppercase}
-.meta{font-family:var(--mono);font-size:12px;color:var(--steel);letter-spacing:0.04em}
+.name{margin:0;font-size:15px;font-weight:640;letter-spacing:0.14em;text-transform:uppercase}
+/* The role used to be the smallest, greyest text on the page, which meant a
+   ten second read told you the thesis and not the job. Up to 13px and near
+   black, and it now carries the one action rather than making a convinced
+   reader scroll 1,600 words to find an address. */
+.meta{margin:0;font-family:var(--mono);font-size:13px;color:var(--ink);letter-spacing:0.04em}
+.meta .reach{color:var(--reject);text-underline-offset:3px}
+.meta .reach:hover,.meta .reach:focus-visible{text-decoration-thickness:2px}
 
 /* ---------- thesis ---------------------------------------------------- */
 .thesis{padding:64px 0 8px;max-width:660px}
@@ -182,8 +188,11 @@ footer{
 <div class="wrap">
 
   <header class="mast">
-    <div class="name">Nevin&nbsp;Tom</div>
-    <div class="meta">Junior data engineer at Truedata &middot; Pretoria &middot; open to 2026 roles</div>
+    <p class="name">Nevin&nbsp;Tom</p>
+    <p class="meta">
+      Junior data engineer at Truedata &middot; Pretoria &middot; open to 2026 roles
+      &middot; <a class="reach" href="mailto:nevintom2018@gmail.com">nevintom2018@gmail.com</a>
+    </p>
   </header>
 
   <div class="thesis">
