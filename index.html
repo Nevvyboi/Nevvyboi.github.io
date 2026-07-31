@@ -127,9 +127,14 @@ label.ctl{font-family:var(--mono);font-size:11px;letter-spacing:0.1em;
   padding:9px 12px;cursor:pointer;min-height:44px;
 }
 .cases button:hover,.cases button:focus-visible{border-color:var(--ink);color:var(--ink)}
+/* Green is what the system stands behind, amber is what it hands to a human.
+   These were the wrong way round: "duplicate removed", where the detector made
+   a call and acted, was amber, and "left alone", where it declined, was green.
+   Only obvious full screen on a phone, where the verdict is the largest thing
+   on screen and reads as a traffic light. */
 .demo .stat b{font-size:20px;letter-spacing:0}
-.demo .stat b.kept{color:var(--accept)}
-.demo .stat b.cut{color:var(--reject)}
+.demo .stat b.cut{color:var(--accept)}
+.demo .stat b.kept{color:var(--reject)}
 .output{
   margin:8px 0 0;font-family:var(--mono);font-size:12px;line-height:1.55;
   color:var(--steel);max-height:150px;overflow:auto;
