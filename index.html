@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nevin Tom, AI engineering</title>
 <meta name="description" content="Nevin Tom, junior data engineer in Pretoria. I build systems that know when not to trust themselves.">
+<link rel="canonical" href="https://nevvyboi.github.io/">
+
+<!-- The favicon is an inline data URI on purpose. A file would be a second
+     request, and the footer's claim that this page loads nothing is either
+     true or it is marketing. It draws the same curve the page plots. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F6F7F8'/%3E%3Cpath d='M4 22 L11 21 L18 21.5 L25 10' fill='none' stroke='%2314181C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='21.5' r='3.4' fill='%23A9762A'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F6F7F8">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nevvyboi.github.io/">
+<meta property="og:title" content="Nevin Tom, AI engineering">
+<meta property="og:description" content="I build systems that know when not to trust themselves. 3.7% error answering everything, 1.6% holding back the least certain fifth.">
+<meta property="og:image" content="https://nevvyboi.github.io/share-card.png">
+<meta property="og:image:alt" content="A risk against coverage curve from a real run, with the operating point marked at 80% coverage.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
   --paper:#F6F7F8;
@@ -12,6 +27,8 @@
   --steel:#5C6B78;
   --rule:#C9D1D7;
   --accept:#1F7A5A;
+  /* 3.95:1 on white. That passes AA as large text and fails it as body text,
+     so it is only ever used at 30px and up. Measured, not assumed. */
   --reject:#A9762A;
   --measure:68ch;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
@@ -70,7 +87,26 @@ h1,h2,h3{margin:0;font-weight:640;letter-spacing:-0.02em}
 .stat.accept b{color:var(--accept)}
 .stat.reject b{color:var(--reject)}
 .sentence{font-size:15px;line-height:1.55;border-top:1px solid var(--rule);padding-top:16px}
-input[type=range]{width:100%;accent-color:var(--reject);margin:0}
+/* The slider is the one thing on this page a visitor is meant to touch, and
+   at its default height it was a 16px target on a phone. It now carries a
+   44px hit area while the track stays thin, so it is easy to grab without
+   becoming the loudest object on the page. */
+input[type=range]{
+  width:100%;margin:0;accent-color:var(--reject);
+  height:44px;background:transparent;-webkit-appearance:none;appearance:none;
+}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--rule);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--rule);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--reject);border:3px solid #fff;box-shadow:0 0 0 1px var(--rule);
+  margin-top:-9px;
+}
+input[type=range]::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;border:3px solid #fff;
+  background:var(--reject);box-shadow:0 0 0 1px var(--rule);
+}
 label.ctl{font-family:var(--mono);font-size:11px;letter-spacing:0.1em;
   text-transform:uppercase;color:var(--steel);display:block;margin-bottom:8px}
 
@@ -98,7 +134,7 @@ section{padding:76px 0 0}
 .links{display:flex;flex-wrap:wrap;gap:10px;padding:26px 0 0}
 .links a{
   font-family:var(--mono);font-size:12px;letter-spacing:0.06em;
-  text-decoration:none;border:1px solid var(--ink);padding:10px 15px;
+  text-decoration:none;border:1px solid var(--ink);padding:14px 18px;
   transition:background .18s ease,color .18s ease;
 }
 .links a:hover,.links a:focus-visible{background:var(--ink);color:var(--paper)}
@@ -152,12 +188,15 @@ footer{
         <input id="cov" type="range" min="0" max="5" value="3" step="1"
                aria-describedby="sentence">
       </div>
-      <div>
+      <!-- Dragging this changes two numbers and a sentence. Without a live
+           region a screen reader user moves the slider and hears nothing at
+           all, which makes the one interactive thing here useless to them. -->
+      <div aria-live="polite">
         <div class="legend">At this operating point</div>
         <div class="stat accept"><b id="acc">98.4%</b><span>accuracy on what it answers</span></div>
         <div class="stat reject"><b id="rej">19.8%</b><span>handed to a human</span></div>
+        <p class="sentence" id="sentence"></p>
       </div>
-      <p class="sentence" id="sentence"></p>
     </div>
   </div>
 
@@ -204,6 +243,36 @@ footer{
         unreachable the card approves. That makes the cap a strong self-imposed
         limit rather than a lock, and pretending otherwise would be the more
         impressive and less true claim.</p>
+    </div>
+
+    <div class="item">
+      <div>
+        <h3>Polite scraper</h3>
+        <p class="what">A crawler built so the operator of the site would have
+          no reason to complain: robots.txt before every URL, crawl-delay
+          honoured, conditional requests on every re-run.</p>
+        <span class="tag">1,000 records, nothing refused</span>
+      </div>
+      <p class="limit"><b>I wrote a limitation into the README that was wrong
+        by 295 records.</b> I claimed a case where the cleaner misses a
+        duplicated description was theoretical and the site did not produce it.
+        Then I counted. It produces it 295 times out of 998. Counting took four
+        minutes and I had already written the confident sentence.</p>
+    </div>
+
+    <div class="item">
+      <div>
+        <h3>Social media studio</h3>
+        <p class="what">One blog post to a multi-platform campaign: sized image
+          variants, captions per platform, a durable queue, and status that
+          only moves on a signature-verified callback.</p>
+        <span class="tag">survives a crash mid-publish</span>
+      </div>
+      <p class="limit"><b>It publishes to a sandbox I wrote myself.</b> That
+        makes the idempotency and rate-limit handling real against my reading
+        of how those APIs behave, and unproven against Instagram. The sandbox
+        is strict on purpose, but a strict thing I built is still a thing I
+        built.</p>
     </div>
 
     <div class="item">
@@ -268,6 +337,10 @@ function render(){
   dot.setAttribute('cx',px(p.cov)); dot.setAttribute('cy',py(p.risk));
   document.getElementById('acc').textContent=(p.acc*100).toFixed(1)+'%';
   document.getElementById('rej').textContent=((1-p.cov)*100).toFixed(1)+'%';
+  // Without this a screen reader reads the slider position as "3 of 5", which
+  // is a fact about the widget rather than about the system it controls.
+  slider.setAttribute('aria-valuetext',
+    'answering '+(p.cov*100).toFixed(0)+'% of parts, '+(p.acc*100).toFixed(1)+'% accurate on those');
   var s=document.getElementById('sentence');
   if(p.cov===1){
     s.textContent='Answering everything, it is wrong on 3.7% of parts. That is '+
