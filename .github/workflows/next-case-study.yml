@@ -1,0 +1,58 @@
+# The reminder.
+#
+# A note in a document is an intention. This opens an issue on a schedule
+# whether or not I remember, which is the only difference that matters. It runs
+# on the first of February, May, August and November.
+#
+# If an issue from the last round is still open it says so and does not stack a
+# second one, because three identical open issues is how a reminder becomes
+# something you filter out.
+
+name: Next case study
+
+on:
+  schedule:
+    - cron: "0 8 1 2,5,8,11 *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const label = "next-case";
+            const open = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              labels: label,
+            });
+
+            if (open.data.length) {
+              console.log(`#${open.data[0].number} is still open, not opening another`);
+              return;
+            }
+
+            const quarter = new Date().toISOString().slice(0, 7);
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Add the next case study (${quarter})`,
+              labels: [label],
+              body: [
+                "Three beats, same as the others. Problem, what I did and what I",
+                "decided, what came of it. Then the limitation that matters, in bold.",
+                "",
+                "1. Add a `div.item` to the Work section of `index.html`, in rank order.",
+                "2. Give it an `h3`, a `p.what` of two or three lines, one `span.tag`,",
+                "   and a `p.limit` whose first sentence is bold and states the failure.",
+                "3. If it does not have a limitation you can state, it is not ready.",
+                "",
+                "The queue is in the repo README.",
+              ].join("\n"),
+            });
